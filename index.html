@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GraduPred — Prediksi Kelulusan Siswa</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Backdrop (Mobile) -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>GraduPred</h1>
+          <span>Prediksi Kelulusan Siswa</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Menu Utama">
+        <div class="nav-label">Menu</div>
+        <button class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>Ringkasan</span>
+        </button>
+
+        <button class="nav-item" data-view="predict">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-8a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"></path>
+            <circle cx="9" cy="14" r="1"></circle>
+            <circle cx="15" cy="14" r="1"></circle>
+          </svg>
+          <span>Prediksi Siswa</span>
+        </button>
+
+        <button class="nav-item" data-view="evaluation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span>Evaluasi Model</span>
+        </button>
+
+        <button class="nav-item" data-view="data">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+          </svg>
+          <span>Data &amp; Batch CSV</span>
+          <span class="nav-badge" id="navDatasetCount">240</span>
+        </button>
+
+        <button class="nav-item" data-view="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span>Riwayat Prediksi</span>
+          <span class="nav-badge" id="navHistoryCount">0</span>
+        </button>
+
+        <div class="nav-label" style="margin-top:8px;">Integrasi</div>
+        <button class="nav-item" data-view="colab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <span>Koneksi Colab</span>
+          <span class="nav-badge" id="navColabBadge">Lokal</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="colab-note">
+          <strong>Referensi Colab</strong>
+          <span>S7B, Fadhil, 2055 · File <em>Untitled</em> berisi tes dasar, dilengkapi dataset &amp; notebook siap pakai.</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="menu-toggle" aria-label="Buka menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="topbar-title">
+            <h2 id="pageTitle">Ringkasan</h2>
+            <p id="pageSubtitle">Analisis dataset &amp; performa model prediksi kelulusan siswa</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="dataset-pill clickable" id="colabStatusPill" data-goto="colab" title="Klik untuk mengatur koneksi Google Colab">
+            <span class="dot"></span>
+            <span id="datasetPillText">Mode Lokal · 240 siswa</span>
+          </div>
+          <button class="btn btn-primary btn-sm" data-goto="predict">+ Prediksi Baru</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Info Banner -->
+        <div id="colabBanner" class="notice-banner">
+          <div>
+            <strong>Sambungkan ke Google Colab:</strong> Notebook awalmu (<code>File Colab/Untitled</code>) hanya berisi <code>print ("Fadhil")</code>. Sekarang file <code>notebook_prediksi_kelulusan.ipynb</code> sudah dilengkapi <strong>jembatan API live</strong> &amp; <strong>ekspor <code>model_colab.json</code></strong>. Buka menu <a href="#" data-goto="colab" style="color:#4338ca;font-weight:700;">Koneksi Colab</a> untuk menghubungkan web app ini langsung ke Google Colab!
+          </div>
+          <button id="closeBannerBtn" class="notice-close" aria-label="Tutup catatan">&times;</button>
+        </div>
+
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-panel active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Siswa</span>
+                <div class="kpi-icon indigo">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiTotal">240</div>
+              <div class="kpi-foot" id="kpiSplit">192 latih · 48 uji</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Tingkat Kelulusan</span>
+                <div class="kpi-icon green">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                  </svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiPassRate">65.0%</div>
+              <div class="kpi-foot" id="kpiPassCount">156 lulus · 84 tidak lulus</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Akurasi Model Terbaik</span>
+                <div class="kpi-icon amber">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiBestAcc">—</div>
+              <div class="kpi-foot" id="kpiBestModelName">Memuat model...</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Faktor Paling Berpengaruh</span>
+                <div class="kpi-icon rose">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                  </svg>
+                </div>
+              </div>
+              <div class="kpi-value small-text" id="kpiTopFactor">—</div>
+              <div class="kpi-foot" id="kpiTopFactorWeight">Berdasarkan bobot terstandar</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Distribusi Status Kelulusan</h3>
+                  <p class="card-subtitle">Proporsi siswa lulus dan tidak lulus pada dataset aktif</p>
+                </div>
+                <span class="badge badge-primary" id="donutTotalBadge">240 data</span>
+              </div>
+              <div id="donutChart" class="donut-layout"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Rata-Rata Fitur Utama</h3>
+                  <p class="card-subtitle">Perbandingan siswa Lulus (hijau) vs Tidak Lulus (merah)</p>
+                </div>
+              </div>
+              <div id="avgComparisonChart"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Sebaran Nilai Rata-Rata vs Kehadiran</h3>
+                  <p class="card-subtitle">Arahkan kursor ke titik untuk melihat detail siswa</p>
+                </div>
+                <div style="display:flex;gap:8px;font-size:11px;font-weight:600;">
+                  <span style="color:var(--success);">● Lulus</span>
+                  <span style="color:var(--danger);">● Tidak Lulus</span>
+                </div>
+              </div>
+              <div class="scatter-wrap">
+                <canvas id="scatterCanvas"></canvas>
+                <div id="scatterTooltip" class="chart-tooltip"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Ringkasan Performa 3 Model ML</h3>
+                  <p class="card-subtitle">Evaluasi langsung pada data uji (test set)</p>
+                </div>
+                <button class="btn btn-secondary btn-sm" data-goto="evaluation">Detail Evaluasi</button>
+              </div>
+              <div id="dashboardModelSummary" class="hbar-list"></div>
+              <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" data-goto="predict">Coba Prediksi Siswa</button>
+                <button class="btn btn-secondary btn-sm" data-goto="data">Upload CSV Baru</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: PREDICT -->
+        <section id="view-predict" class="view-panel">
+          <div class="grid-predict">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Formulir Data Siswa</h3>
+                  <p class="card-subtitle">Masukkan indikator akademik &amp; kehadiran untuk memprediksi peluang kelulusan</p>
+                </div>
+              </div>
+
+              <div class="preset-row">
+                <span>Contoh cepat:</span>
+                <button type="button" class="btn btn-secondary btn-sm" data-preset="strong">Siswa Berprestasi</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-preset="borderline">Siswa Rawan (Batas)</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-preset="risk">Berisiko Tinggi</button>
+              </div>
+
+              <form id="predictForm">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="inpNama">Nama Siswa (opsional)</label>
+                    <input class="input" id="inpNama" type="text" placeholder="cth. Muhammad Fadhil" value="Muhammad Fadhil" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="inpKelas">Kelas</label>
+                    <select class="select" id="inpKelas">
+                      <option>XII IPA 1</option>
+                      <option>XII IPA 2</option>
+                      <option>XII IPS 1</option>
+                      <option>XII IPS 2</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="inpNilaiRata">
+                      <span>Nilai Rata-Rata Rapor</span>
+                      <span class="val-pill" id="lblNilaiRata">78.0</span>
+                    </label>
+                    <div class="slider-row">
+                      <input class="range-input" id="rngNilaiRata" type="range" min="30" max="100" step="0.5" value="78" />
+                      <input class="input" id="inpNilaiRata" type="number" min="0" max="100" step="0.5" value="78" required />
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="inpNilaiUjian">
+                      <span>Nilai Ujian / Tryout</span>
+                      <span class="val-pill" id="lblNilaiUjian">76.0</span>
+                    </label>
+                    <div class="slider-row">
+                      <input class="range-input" id="rngNilaiUjian" type="range" min="30" max="100" step="0.5" value="76" />
+                      <input class="input" id="inpNilaiUjian" type="number" min="0" max="100" step="0.5" value="76" required />
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="inpKehadiran">
+                      <span>Persentase Kehadiran (%)</span>
+                      <span class="val-pill" id="lblKehadiran">86%</span>
+                    </label>
+                    <div class="slider-row">
+                      <input class="range-input" id="rngKehadiran" type="range" min="30" max="100" step="1" value="86" />
+                      <input class="input" id="inpKehadiran" type="number" min="0" max="100" step="0.5" value="86" required />
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="inpTugas">
+                      <span>Penyelesaian Tugas (%)</span>
+                      <span class="val-pill" id="lblTugas">84%</span>
+                    </label>
+                    <div class="slider-row">
+                      <input class="range-input" id="rngTugas" type="range" min="10" max="100" step="1" value="84" />
+                      <input class="input" id="inpTugas" type="number" min="0" max="100" step="0.5" value="84" required />
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="inpJamBelajar">
+                      <span>Jam Belajar / Minggu</span>
+                      <span class="val-pill" id="lblJamBelajar">14 jam</span>
+                    </label>
+                    <div class="slider-row">
+                      <input class="range-input" id="rngJamBelajar" type="range" min="1" max="40" step="0.5" value="14" />
+                      <input class="input" id="inpJamBelajar" type="number" min="0" max="60" step="0.5" value="14" required />
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="inpAlpha">
+                      <span>Jumlah Absen Alpha (hari)</span>
+                      <span class="val-pill" id="lblAlpha">2</span>
+                    </label>
+                    <div class="slider-row">
+                      <input class="range-input" id="rngAlpha" type="range" min="0" max="25" step="1" value="2" />
+                      <input class="input" id="inpAlpha" type="number" min="0" max="50" step="1" value="2" required />
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="inpEkskul">Aktif Ekstrakurikuler</label>
+                    <select class="select" id="inpEkskul">
+                      <option value="Ya">Ya</option>
+                      <option value="Tidak">Tidak</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="inpDukungan">Dukungan Orang Tua</label>
+                    <select class="select" id="inpDukungan">
+                      <option value="Tinggi">Tinggi</option>
+                      <option value="Sedang" selected>Sedang</option>
+                      <option value="Rendah">Rendah</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group full">
+                    <label class="form-label" for="inpModelSelect">Model Prediksi Utama</label>
+                    <select class="select" id="inpModelSelect">
+                      <option value="best">Otomatis — Model Terbaik (F1-Score Tertinggi)</option>
+                      <option value="logreg">Logistic Regression (Regresi Logistik)</option>
+                      <option value="nb">Gaussian Naive Bayes</option>
+                      <option value="knn">K-Nearest Neighbors (KNN)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary btn-lg">Prediksi &amp; Simpan Riwayat</button>
+                  <button type="button" class="btn btn-secondary" id="resetPredictForm">Reset Form</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card result-sticky">
+              <div class="card-header" style="margin-bottom:12px;">
+                <div>
+                  <h3 class="card-title">Hasil Analisis &amp; Prediksi</h3>
+                  <p class="card-subtitle" id="resultSubtitle">Diperbarui otomatis saat nilai berubah</p>
+                </div>
+                <span class="badge badge-primary" id="resultModelBadge">—</span>
+              </div>
+
+              <div id="resultStatusBox" class="result-status">
+                <div class="gauge-wrap">
+                  <svg viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="11"></circle>
+                    <circle id="gaugeArc" cx="60" cy="60" r="50" fill="none" stroke="#059669" stroke-width="11" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition: stroke-dashoffset 0.45s ease, stroke 0.3s ease;"></circle>
+                  </svg>
+                  <div class="gauge-center">
+                    <span class="gauge-pct" id="gaugePct">0%</span>
+                    <span class="gauge-sub">Peluang Lulus</span>
+                  </div>
+                </div>
+                <div id="resultHeading" class="result-heading">LULUS</div>
+                <div id="resultMeta" class="result-meta">Tingkat risiko: Rendah</div>
+              </div>
+
+              <div class="sub-section">
+                <h4>Perbandingan 3 Model</h4>
+                <div id="modelVotesList" class="model-votes"></div>
+              </div>
+
+              <div class="sub-section">
+                <h4>Faktor Penentu Utama (Siswa Ini)</h4>
+                <div id="contribList" class="contrib-list"></div>
+              </div>
+
+              <div class="sub-section">
+                <h4>Rekomendasi Tindak Lanjut</h4>
+                <ul id="recList" class="rec-list"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: MODEL EVALUATION -->
+        <section id="view-evaluation" class="view-panel">
+          <div id="evalSourceBanner" class="source-banner" style="display:none;"></div>
+          <div class="eval-controls">
+            <div class="ctrl-item">
+              <label for="trainRatioSelect">Rasio Data Latih:</label>
+              <select class="select" id="trainRatioSelect">
+                <option value="0.7">70% Latih / 30% Uji</option>
+                <option value="0.75">75% Latih / 25% Uji</option>
+                <option value="0.8" selected>80% Latih / 20% Uji</option>
+                <option value="0.85">85% Latih / 15% Uji</option>
+              </select>
+            </div>
+            <div class="ctrl-item">
+              <label for="knnKSelect">Nilai k (KNN):</label>
+              <select class="select" id="knnKSelect">
+                <option value="3">k = 3</option>
+                <option value="5">k = 5</option>
+                <option value="7" selected>k = 7</option>
+                <option value="9">k = 9</option>
+                <option value="11">k = 11</option>
+              </select>
+            </div>
+            <div class="ctrl-item">
+              <label for="seedInput">Seed Split:</label>
+              <input class="input" id="seedInput" type="number" min="1" max="9999" value="42" style="width:76px;" />
+            </div>
+            <button id="retrainBtn" class="btn btn-primary btn-sm">Latih Ulang Model</button>
+          </div>
+
+          <div id="modelCardsGrid" class="grid-3"></div>
+
+          <div class="grid-eval">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Perbandingan Metrik Evaluasi</h3>
+                  <p class="card-subtitle">Accuracy, Precision, Recall, dan F1-Score pada data uji</p>
+                </div>
+              </div>
+              <div id="metricsGroupedChart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Confusion Matrix</h3>
+                  <p class="card-subtitle" id="cmSubtitle">Model terpilih: —</p>
+                </div>
+                <span class="badge badge-primary" id="cmTotalBadge">0 uji</span>
+              </div>
+              <div id="confusionMatrixBox"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Tingkat Kepentingan Fitur (Feature Importance)</h3>
+                <p class="card-subtitle">Kontribusi relatif masing-masing variabel berdasarkan koefisien terstandar Logistic Regression</p>
+              </div>
+            </div>
+            <div id="featureImportanceChart" class="hbar-list"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: DATA & BATCH CSV -->
+        <section id="view-data" class="view-panel">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Upload Dataset Latih (CSV)</h3>
+                  <p class="card-subtitle">Ganti dataset aktif &amp; latih ulang ketiga model ML secara otomatis</p>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="resetDatasetBtn">Reset Dataset Demo</button>
+              </div>
+              <div id="trainDropzone" class="dropzone">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <h4>Pilih atau seret file CSV dataset berlabel</h4>
+                <p>Wajib memuat kolom fitur dan <code>status_kelulusan</code> (Lulus / Tidak Lulus)</p>
+                <input id="trainCsvInput" type="file" accept=".csv,text/csv" hidden />
+                <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" id="btnPickTrainCsv">Pilih File CSV</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadDatasetCsv">Unduh Template CSV</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Prediksi Massal (Batch CSV)</h3>
+                  <p class="card-subtitle">Upload daftar calon siswa tanpa label untuk diprediksi sekaligus</p>
+                </div>
+              </div>
+              <div id="batchDropzone" class="dropzone">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+                <h4>Upload CSV tanpa kolom status</h4>
+                <p>Hasil prediksi &amp; peluang lulus bisa langsung diunduh kembali sebagai CSV</p>
+                <input id="batchCsvInput" type="file" accept=".csv,text/csv" hidden />
+                <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" id="btnPickBatchCsv">Upload CSV Batch</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnRunSampleBatch">Coba 10 Data Contoh</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Batch Result Card (hidden until run) -->
+          <div id="batchResultCard" class="card" style="display:none;margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Hasil Prediksi Massal</h3>
+                <p class="card-subtitle" id="batchResultSubtitle">0 siswa diproses</p>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-primary btn-sm" id="btnExportBatchCsv">Unduh Hasil CSV</button>
+                <button class="btn btn-secondary btn-sm" id="btnCloseBatchResult">Tutup</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nama</th>
+                    <th>Kelas</th>
+                    <th class="num">Rata-Rata</th>
+                    <th class="num">Ujian</th>
+                    <th class="num">Hadir (%)</th>
+                    <th class="num">Peluang</th>
+                    <th>Prediksi</th>
+                    <th>Risiko</th>
+                  </tr>
+                </thead>
+                <tbody id="batchResultTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Dataset Explorer Table -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Tabel Dataset Siswa Aktif</h3>
+                <p class="card-subtitle">Klik judul kolom angka untuk mengurutkan data</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btnExportActiveDataset">Ekspor CSV</button>
+            </div>
+            <div class="table-toolbar">
+              <div class="toolbar-left">
+                <input id="dataSearch" class="input search-input" type="search" placeholder="Cari nama, ID, atau kelas..." />
+                <select id="dataStatusFilter" class="select" style="width:auto;">
+                  <option value="all">Semua Status</option>
+                  <option value="Lulus">Lulus</option>
+                  <option value="Tidak Lulus">Tidak Lulus</option>
+                </select>
+                <select id="dataClassFilter" class="select" style="width:auto;">
+                  <option value="all">Semua Kelas</option>
+                </select>
+              </div>
+              <span id="dataResultInfo" style="font-size:12px;color:var(--text-muted);">Menampilkan 0 data</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nama Siswa</th>
+                    <th>Kelas</th>
+                    <th class="num sortable" data-sort="nilai_rata_rata">Rata-Rata ↕</th>
+                    <th class="num sortable" data-sort="nilai_ujian_akhir">Ujian ↕</th>
+                    <th class="num sortable" data-sort="kehadiran_persen">Hadir (%) ↕</th>
+                    <th class="num sortable" data-sort="tugas_selesai_persen">Tugas (%) ↕</th>
+                    <th class="num sortable" data-sort="jam_belajar_per_minggu">Belajar/Mgg ↕</th>
+                    <th class="num sortable" data-sort="jumlah_absen_alpha">Alpha ↕</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="datasetTbody"></tbody>
+              </table>
+            </div>
+            <div class="pagination">
+              <span id="paginationInfo">Halaman 1 dari 1</span>
+              <div class="page-btns">
+                <button class="btn btn-secondary btn-sm" id="prevPageBtn">← Sebelumnya</button>
+                <button class="btn btn-secondary btn-sm" id="nextPageBtn">Berikutnya →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: HISTORY -->
+        <section id="view-history" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Riwayat Prediksi Tersimpan</h3>
+                <p class="card-subtitle">Disimpan lokal di browser Anda (localStorage)</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <select id="historyFilter" class="select" style="width:auto;padding:6px 10px;font-size:12px;">
+                  <option value="all">Semua Hasil</option>
+                  <option value="Lulus">Lulus</option>
+                  <option value="Tidak Lulus">Tidak Lulus</option>
+                </select>
+                <button class="btn btn-secondary btn-sm" id="btnExportHistory">Ekspor CSV</button>
+                <button class="btn btn-danger-outline btn-sm" id="btnClearHistory">Hapus Semua</button>
+              </div>
+            </div>
+            <div id="historyContent"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: KONEKSI GOOGLE COLAB -->
+        <section id="view-colab" class="view-panel">
+          <div id="colabStatusCard" class="colab-status-card">
+            <div class="colab-status-left">
+              <div class="colab-status-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+              </div>
+              <div class="colab-status-text">
+                <h3 id="colabStatusTitle">Mode Lokal (Browser ML)</h3>
+                <p id="colabStatusDesc">Saat ini prediksi dijalankan oleh model JavaScript di browser. Hubungkan ke Colab di bawah ini untuk memakai scikit-learn asli dari Google Colab.</p>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" id="btnResetColabToLocal" style="display:none;">Kembali ke Mode Lokal</button>
+              <a class="btn btn-primary btn-sm" href="notebook_prediksi_kelulusan.ipynb" download style="text-decoration:none;">Unduh Notebook Colab</a>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Mode A: Live Colab API -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Pilihan A — Koneksi Live API Colab</h3>
+                  <p class="card-subtitle">Jalankan Sel 7 di notebook Colab, lalu tempel URL publiknya di sini</p>
+                </div>
+                <span class="badge badge-success">Real-Time</span>
+              </div>
+
+              <label class="form-label" for="colabUrlInput" style="margin-bottom:6px;">URL Server Google Colab (Cloudflare Tunnel / Localhost)</label>
+              <div class="url-input-row">
+                <input class="input" id="colabUrlInput" type="url" placeholder="https://xxxx-xxxx.trycloudflare.com" />
+                <button class="btn btn-primary" id="btnConnectColab">Hubungkan</button>
+              </div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <button class="btn btn-secondary btn-sm" id="btnPingColab" style="display:none;">Tes Ulang Koneksi</button>
+                <button class="btn btn-danger-outline btn-sm" id="btnDisconnectColab" style="display:none;">Putuskan Koneksi</button>
+                <span id="colabLatencyText" style="font-size:12px;color:var(--text-muted);"></span>
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="chkUseColabPredict" checked />
+                <span>Otomatis gunakan model Python Colab saat memprediksi siswa &amp; batch CSV</span>
+              </label>
+
+              <div id="colabLiveDetails" class="colab-detail-grid" style="display:none;"></div>
+            </div>
+
+            <!-- Mode B: Import model_colab.json -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Pilihan B — Impor model_colab.json</h3>
+                  <p class="card-subtitle">Jalankan Sel 6 di Colab agar bobot &amp; metrik asli tersimpan permanen di browser</p>
+                </div>
+                <span class="badge badge-warning">Offline / Permanen</span>
+              </div>
+
+              <div id="colabJsonDropzone" class="dropzone">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <h4>Pilih atau seret file <code>model_colab.json</code></h4>
+                <p>Berisi koefisien Logistic Regression, scaler, serta metrik Random Forest, Decision Tree, dan Logistic Regression dari Colab</p>
+                <input id="colabJsonInput" type="file" accept=".json,application/json" hidden />
+                <button type="button" class="btn btn-primary btn-sm" id="btnPickColabJson">Pilih model_colab.json</button>
+              </div>
+
+              <div id="colabJsonDetails" class="colab-detail-grid" style="display:none;"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Step-by-step Guide -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Cara Menghubungkan ke Google Colab (4 Langkah)</h3>
+                  <p class="card-subtitle">Ikuti urutan ini sekali saja untuk menghubungkan notebook milikmu</p>
+                </div>
+              </div>
+              <ol class="step-list">
+                <li class="step-item">
+                  <span class="step-num">1</span>
+                  <div>Unduh <strong>notebook_prediksi_kelulusan.ipynb</strong> dan <strong>dataset_kelulusan_siswa.csv</strong> menggunakan tombol di bawah.</div>
+                </li>
+                <li class="step-item">
+                  <span class="step-num">2</span>
+                  <div>Buka <a href="https://colab.research.google.com/" target="_blank" rel="noopener" style="color:var(--primary);font-weight:600;">colab.research.google.com</a>, pilih menu <strong>Upload</strong>, lalu unggah file <code>.ipynb</code> tersebut.</div>
+                </li>
+                <li class="step-item">
+                  <span class="step-num">3</span>
+                  <div>Jalankan <strong>Sel 1 sampai Sel 5</strong> (saat Sel 3 meminta file, upload <code>dataset_kelulusan_siswa.csv</code> atau dataset CSV aslimu).</div>
+                </li>
+                <li class="step-item">
+                  <span class="step-num">4</span>
+                  <div>Jalankan <strong>Sel 6</strong> untuk mengunduh <code>model_colab.json</code> (mode offline) <em>atau</em> jalankan <strong>Sel 7</strong> lalu tempel URL <code>https://...trycloudflare.com</code> ke kolom Pilihan A di atas.</div>
+                </li>
+              </ol>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+                <a class="btn btn-primary btn-sm" href="notebook_prediksi_kelulusan.ipynb" download style="text-decoration:none;">Unduh .ipynb Colab</a>
+                <a class="btn btn-secondary btn-sm" href="dataset_kelulusan_siswa.csv" download style="text-decoration:none;">Unduh Dataset CSV</a>
+                <button class="btn btn-secondary btn-sm" id="btnCopyApiSnippet">Salin Kode API Sel 7</button>
+              </div>
+            </div>
+
+            <!-- .ipynb Inspector -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Inspektor File Colab (.ipynb)</h3>
+                  <p class="card-subtitle">Unggah file notebook Colab lokal (mis. <code>Untitled</code>) untuk memeriksa isinya</p>
+                </div>
+              </div>
+              <div id="ipynbDropzone" class="dropzone" style="padding:18px 16px;">
+                <h4>Pilih file <code>.ipynb</code> atau <code>Untitled</code></h4>
+                <p>Melihat metadata penulis, jumlah sel, kode Python, dan kesiapan koneksi web</p>
+                <input id="ipynbInput" type="file" accept=".ipynb,.json,*" hidden />
+                <button type="button" class="btn btn-secondary btn-sm" id="btnPickIpynb">Buka File Notebook</button>
+              </div>
+              <div id="ipynbInspectorResult" style="margin-top:12px;"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
